@@ -1,0 +1,17 @@
+# Dependencias de VetAssist-AI
+
+# Bot de Telegram
+python-telegram-bot>=21.0.1
+
+# Variables de entorno
+python-dotenv>=1.0.1
+
+# Cliente HTTP para API de OpenRouter
+requests>=2.31.0
+
+# Validación y modelos de datos
+pydantic>=2.7.0
+
+# Pruebas unitarias y cobertura
+pytest>=8.1.0
+pytest-cov>=5.0.0

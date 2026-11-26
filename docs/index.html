@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VetAssist-AI | Asistente Clínico Veterinario Inteligente</title>
+    <meta name="description" content="Asistente clínico y farmacológico veterinario en tiempo real conectado a Telegram con arquitectura híbrida y herramientas determinísticas.">
+    <meta name="author" content="David Aristizábal Muñoz">
+
+    <!-- Fuentes y Favicon -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>">
+
+    <style>
+        :root {
+            /* Paleta Clínica: Verde Esmeralda y Azul Médico */
+            --primary: #0d9488;
+            --primary-dark: #0f766e;
+            --primary-light: #ccfbf1;
+            --secondary: #0284c7;
+            --secondary-dark: #0369a1;
+            --secondary-light: #e0f2fe;
+            --accent: #f59e0b;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --border: #e2e8f0;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.07), 0 2px 4px -2px rgb(0 0 0 / 0.07);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.05);
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-full: 9999px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Contenedor principal */
+        .container {
+            width: 100%;
+            max-width: 1140px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        /* Barra de navegación superior */
+        .navbar {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 0.85rem 0;
+        }
+
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            text-decoration: none;
+            color: var(--text-main);
+            font-weight: 800;
+            font-size: 1.35rem;
+        }
+
+        .brand-badge {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 0.2rem 0.55rem;
+            border-radius: var(--radius-full);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.25rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+
+        .nav-link:hover {
+            color: var(--primary);
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 4.5rem 0 3.5rem;
+            text-align: center;
+            background: radial-gradient(circle at 50% 10%, rgba(13, 148, 136, 0.08) 0%, transparent 60%);
+        }
+
+        .academic-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 0.35rem 0.95rem;
+            border-radius: var(--radius-full);
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--primary-dark);
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .hero h1 {
+            font-size: clamp(2.4rem, 5vw, 3.6rem);
+            font-weight: 800;
+            line-height: 1.15;
+            letter-spacing: -0.03em;
+            margin-bottom: 1.25rem;
+            background: linear-gradient(135deg, #0f172a 30%, var(--primary-dark) 90%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: clamp(1.05rem, 2vw, 1.22rem);
+            color: var(--text-muted);
+            max-width: 720px;
+            margin: 0 auto 2.25rem;
+        }
+
+        .hero-actions {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        /* Botones */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.85rem 1.6rem;
+            border-radius: var(--radius-md);
+            font-size: 0.98rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 4px 14px 0 rgba(13, 148, 136, 0.35);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px 0 rgba(13, 148, 136, 0.45);
+        }
+
+        .btn-secondary {
+            background: var(--surface);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-secondary:hover {
+            background: #f1f5f9;
+            transform: translateY(-2px);
+            border-color: #cbd5e1;
+        }
+
+        /* Secciones Generales */
+        .section {
+            padding: 4rem 0;
+        }
+
+        .section-header {
+            text-align: center;
+            max-width: 680px;
+            margin: 0 auto 3rem;
+        }
+
+        .section-tag {
+            font-size: 0.8rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .section-title {
+            font-size: 2.1rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.75rem;
+        }
+
+        .section-desc {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+        }
+
+        /* Grid de Herramientas */
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.75rem;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.25s ease;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: #cbd5e1;
+        }
+
+        .card-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .icon-blue { background: var(--secondary-light); }
+        .icon-teal { background: var(--primary-light); }
+        .icon-amber { background: #fef3c7; }
+
+        .card h3 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            color: var(--text-main);
+        }
+
+        .card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 1.25rem;
+            flex-grow: 1;
+        }
+
+        .card-badge-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            border-top: 1px solid #f1f5f9;
+            padding-top: 1rem;
+        }
+
+        .pill {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.2rem 0.6rem;
+            border-radius: var(--radius-full);
+            background: #f1f5f9;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Arquitectura Híbrida */
+        .arch-section {
+            background: white;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .arch-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .arch-box {
+            padding: 1.5rem;
+            background: #f8fafc;
+            border-radius: var(--radius-md);
+            border-left: 4px solid var(--primary);
+        }
+
+        .arch-box h4 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .arch-box p {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+        }
+
+        /* Descargo Clínico */
+        .disclaimer-card {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-left: 6px solid var(--danger);
+            border-radius: var(--radius-md);
+            padding: 1.75rem 2rem;
+            margin: 2rem 0;
+        }
+
+        .disclaimer-card h4 {
+            color: #991b1b;
+            font-size: 1.1rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .disclaimer-card p {
+            color: #7f1d1d;
+            font-size: 0.92rem;
+            line-height: 1.55;
+        }
+
+        /* Feedback y Comentarios (Giscus) */
+        .comments-section {
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            padding: 4rem 0;
+        }
+
+        .comments-container {
+            max-width: 840px;
+            margin: 0 auto;
+        }
+
+        /* Footer */
+        footer {
+            background: #0f172a;
+            color: #94a3b8;
+            padding: 3.5rem 0 2rem;
+            font-size: 0.9rem;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 2.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .footer-brand {
+            color: white;
+            font-size: 1.3rem;
+            font-weight: 800;
+            margin-bottom: 0.75rem;
+        }
+
+        .footer-title {
+            color: white;
+            font-weight: 700;
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-links a {
+            color: #94a3b8;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary-light);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid #1e293b;
+            padding-top: 2rem;
+            text-align: center;
+            font-size: 0.82rem;
+        }
+
+        @media (max-width: 768px) {
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+            .hero-actions {
+                flex-direction: column;
+            }
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navegación -->
+    <header class="navbar">
+        <div class="container nav-content">
+            <a href="#" class="brand">
+                🐾 VetAssist-AI
+                <span class="brand-badge">Clinical v1.0</span>
+            </a>
+            <nav class="nav-links">
+                <a href="#herramientas" class="nav-link">Herramientas</a>
+                <a href="#arquitectura" class="nav-link">Arquitectura</a>
+                <a href="#feedback" class="nav-link">Discusión</a>
+                <a href="https://github.com/davidaristimunoz17-lab/VetAssistAI" class="nav-link" target="_blank" rel="noopener">GitHub</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="academic-pill">
+                🎓 Corporación Universitaria Unilasallista • Medicina Veterinaria
+            </div>
+            <h1>Asistencia Clínica Veterinaria Determinística con Inteligencia Artificial</h1>
+            <p>
+                Soporte en tiempo real para fluidoterapia de urgencia, toxicología de metilxantinas e inmunoprofilaxis.
+                Diseñado para médicos veterinarios, técnicos y tutores responsables conectado directamente a Telegram.
+            </p>
+            <div class="hero-actions">
+                <a href="https://t.me/VetAssistAIbot" class="btn btn-primary" target="_blank" rel="noopener">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.75-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg>
+                    Probar Bot en Telegram (@VetAssistAIbot)
+                </a>
+                <a href="https://github.com/davidaristimunoz17-lab/VetAssistAI" class="btn btn-secondary" target="_blank" rel="noopener">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+                    Ver Código en GitHub
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección Herramientas Clínicas -->
+    <section class="section" id="herramientas">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Capacidades del Sistema</span>
+                <h2 class="section-title">Herramientas Determinísticas en Python Puro</h2>
+                <p class="section-desc">
+                    Algoritmos clínicos exactos desacoplados del modelo de lenguaje para prevenir alucinaciones numéricas en dosificación y soporte vital.
+                </p>
+            </div>
+
+            <div class="tools-grid">
+                <!-- Tarjeta 1: Fluidoterapia -->
+                <div class="card">
+                    <div class="card-icon icon-teal">💧</div>
+                    <h3>Fluidoterapia de Emergencia</h3>
+                    <p>
+                        Cálculo fisiológico de requerimientos hídricos en 24 horas: volumen de mantenimiento según especie (50 ml/kg perro, 40 ml/kg gato), reposición por déficit de deshidratación y velocidad de infusión para macrogoteros (20 gtt/ml) y microgoteros (60 gtt/ml).
+                    </p>
+                    <div class="card-badge-list">
+                        <span class="pill">tools/fluidoterapia.py</span>
+                        <span class="pill">Alertas Shock ≥ 8%</span>
+                        <span class="pill">Caninos y Felinos</span>
+                    </div>
+                </div>
+
+                <!-- Tarjeta 2: Toxicidad -->
+                <div class="card">
+                    <div class="card-icon icon-amber">🍫</div>
+                    <h3>Evaluador de Teobromina</h3>
+                    <p>
+                        Estratificación toxicológica ante ingesta accidental de chocolate según concentración de metilxantinas (blanco, con leche, semiamargo, negro/repostería). Cuantifica la dosis en mg/kg y activa protocolos de urgencia ante riesgo de cardiotoxicidad y convulsiones.
+                    </p>
+                    <div class="card-badge-list">
+                        <span class="pill">tools/toxicidad.py</span>
+                        <span class="pill">Dosis mg/kg</span>
+                        <span class="pill">Riesgo &gt; 40 mg/kg 🚨</span>
+                    </div>
+                </div>
+
+                <!-- Tarjeta 3: Vacunación -->
+                <div class="card">
+                    <div class="card-icon icon-blue">💉</div>
+                    <h3>Cronograma de Vacunación</h3>
+                    <p>
+                        Diseño de esquemas de inmunoprofilaxis pediátrica adaptados a las directrices de la WSAVA. Informa semanas restantes para la próxima aplicación y traduce conceptos biomédicos complejos a explicaciones empáticas y comprensibles para el tutor.
+                    </p>
+                    <div class="card-badge-list">
+                        <span class="pill">tools/vacunacion.py</span>
+                        <span class="pill">Guías WSAVA</span>
+                        <span class="pill">Pediatría Cachorro/Gatito</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Descargo de Responsabilidad -->
+            <div class="disclaimer-card">
+                <h4>⚠️ Descargo de Responsabilidad Médica y Propósito Académico</h4>
+                <p>
+                    <strong>VetAssist-AI</strong> es un desarrollo de investigación de software aplicado a la educación veterinaria desarrollado en la <strong>Corporación Universitaria Unilasallista</strong>. Sus algoritmos y análisis sirven como herramienta complementaria de soporte a la decisión y en ningún caso sustituyen el criterio clínico, diagnóstico formal, anamnesis ni examen físico presencial realizado por un Médico Veterinario matriculado. Ante una emergencia médica real, acuda de inmediato a un centro hospitalario veterinario.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección Arquitectura Híbrida -->
+    <section class="section arch-section" id="arquitectura">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Ingeniería de Software</span>
+                <h2 class="section-title">Arquitectura Híbrida Resiliente</h2>
+                <p class="section-desc">
+                    Combinación de interfaces conversacionales guiadas con Procesamiento de Lenguaje Natural y guardarraíles clínicos de seguridad.
+                </p>
+            </div>
+
+            <div class="arch-grid">
+                <div class="arch-box">
+                    <h4>🔘 Botones Interactivos</h4>
+                    <p>
+                        Flujo guiado paso a paso mediante <code>ConversationHandler</code> e <code>InlineKeyboardMarkup</code> para usuarios que prefieren selección rápida de datos clínicos sin escribir.
+                    </p>
+                </div>
+                <div class="arch-box">
+                    <h4>💬 NLP Coloquial Robusto</h4>
+                    <p>
+                        Procesa modismos y lenguaje natural (ej. <em>"michi"</em>, <em>"2 meses"</em>, <em>"media barra de 100g"</em>) mediante OpenRouter con extractor regex determinístico de respaldo ante fallos de red.
+                    </p>
+                </div>
+                <div class="arch-box">
+                    <h4>📋 Skills Médicas Especializadas</h4>
+                    <p>
+                        Directivas clínicas en Markdown (<code>triaje_urgencias.md</code> y <code>comunicacion_tutores.md</code>) que rigen el tono, las advertencias de shock hipovolémico y la empatía hacia el tutor.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección de Comentarios y Feedback (Giscus) -->
+    <section class="section comments-section" id="feedback">
+        <div class="container comments-container">
+            <div class="section-header">
+                <span class="section-tag">Comunidad y Retroalimentación</span>
+                <h2 class="section-title">Retroalimentación y Discusión</h2>
+                <p class="section-desc">
+                    ¿Tienes sugerencias clínicas o mejoras en la arquitectura? Deja tus comentarios directamente mediante GitHub Discussions.
+                </p>
+            </div>
+
+            <!-- Integración oficial con Giscus (GitHub Discussions) -->
+            <div class="giscus-wrapper">
+                <script src="https://giscus.app/client.js"
+                        data-repo="davidaristimunoz17-lab/VetAssistAI"
+                        /* ========================================================================= */
+                        /* INSTRUCCIONES PARA ACTIVAR GISCUS EN GITHUB:                             */
+                        /* 1. Ingresa a https://github.com/davidaristimunoz17-lab/VetAssistAI/settings */
+                        /* 2. En 'Features', marca la casilla 'Discussions'.                        */
+                        /* 3. Visita https://giscus.app, escribe davidaristimunoz17-lab/VetAssistAI */
+                        /* 4. Copia los IDs generados y pégalos en data-repo-id y data-category-id: */
+                        /* ========================================================================= */
+                        data-repo-id="R_kgDONXXXXXXXXX"
+                        data-category="General"
+                        data-category-id="DIC_kwDONXXXXXXXXX"
+                        data-mapping="pathname"
+                        data-strict="0"
+                        data-reactions-enabled="1"
+                        data-emit-metadata="0"
+                        data-input-position="bottom"
+                        data-theme="light"
+                        data-lang="es"
+                        crossorigin="anonymous"
+                        async>
+                </script>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer con Créditos Académicos -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <div class="footer-brand">🐾 VetAssist-AI</div>
+                    <p style="margin-bottom: 1rem; max-width: 420px;">
+                        Asistente clínico veterinario desarrollado como proyecto integral de aplicación de Inteligencia Artificial en las ciencias biomédicas y la práctica clínica de pequeños animales.
+                    </p>
+                    <p style="color: #64748b; font-size: 0.85rem;">
+                        <strong>Autor:</strong> David Aristizábal Muñoz<br>
+                        <strong>Programa:</strong> Medicina Veterinaria<br>
+                        <strong>Institución:</strong> Corporación Universitaria Unilasallista<br>
+                        <strong>Asignatura:</strong> IA en la Formación Profesional
+                    </p>
+                </div>
+                <div>
+                    <div class="footer-title">Enlaces Directos</div>
+                    <ul class="footer-links">
+                        <li><a href="https://t.me/VetAssistAIbot" target="_blank" rel="noopener">Bot en Telegram (@VetAssistAIbot)</a></li>
+                        <li><a href="https://github.com/davidaristimunoz17-lab/VetAssistAI" target="_blank" rel="noopener">Repositorio en GitHub</a></li>
+                        <li><a href="https://github.com/davidaristimunoz17-lab/VetAssistAI/issues" target="_blank" rel="noopener">Reportar un Error</a></li>
+                        <li><a href="https://github.com/davidaristimunoz17-lab/VetAssistAI/discussions" target="_blank" rel="noopener">Discusiones</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <div class="footer-title">Tecnologías</div>
+                    <ul class="footer-links">
+                        <li><a href="https://www.python.org/" target="_blank" rel="noopener">Python 3.12+</a></li>
+                        <li><a href="https://python-telegram-bot.org/" target="_blank" rel="noopener">python-telegram-bot 22+</a></li>
+                        <li><a href="https://openrouter.ai/" target="_blank" rel="noopener">OpenRouter API</a></li>
+                        <li><a href="https://docs.pytest.org/" target="_blank" rel="noopener">Pytest Suite</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                &copy; 2026 David Aristizábal Muñoz — Corporación Universitaria Unilasallista. Código abierto bajo licencia MIT.
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>
